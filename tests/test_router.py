@@ -27,3 +27,8 @@ def test_scanned_pdf_marks_recovery_needed():
 def test_routes_spreadsheets_to_openpyxl():
     assert route_document(inspection(".xlsx")).parser == "openpyxl"
     assert route_document(inspection(".xlsm")).parser == "openpyxl"
+
+def test_routes_structured_text_and_presentations():
+    assert route_document(inspection(".md")).parser == "structured-text"
+    assert route_document(inspection(".json")).parser == "structured-text"
+    assert route_document(inspection(".pptx")).parser == "python-pptx"

@@ -31,6 +31,8 @@
 - Measurable confidence reports and structured recovery attempts.
 - ZIP/Open XML validation, encrypted-PDF detection, and ingestion limits.
 - Python API, CLI, and FastAPI upload route.
+- TXT, Markdown, HTML, JSON, XML, and PowerPoint support.
+- Pluggable batched vectorization and bounded concurrent ingestion.
 
 ---
 
@@ -164,6 +166,20 @@ docgun report.pdf --summary
 | DOCX | python-docx | Explicit low-confidence status |
 | XLSX/XLSM | openpyxl | Explicit low-confidence status |
 | CSV | PyArrow | Explicit low-confidence status |
+| TXT/Markdown/HTML/JSON/XML | Safe structured-text parser | Explicit low-confidence status |
+| PPTX | python-pptx | Layout and reading-order inference |
+
+### Vectorization and bulk ingestion
+
+```python
+from docgun import discover_files, ingest_many, vectorize_document
+
+for item in ingest_many(discover_files("documents"), workers=8):
+    if item.state and item.state.document:
+        records = vectorize_document(item.state.document)
+```
+
+`vectorize_document` uses deterministic local embeddings by default. Pass a callable embedding backend for production models.
 
 ---
 
@@ -234,7 +250,7 @@ Contributions are welcome. Please include a representative document or minimal g
   author={Arkay92},
   url={https://github.com/Arkay92/DocGun},
   year={2026},
-  version={0.1.0},
+  version={0.2.0},
 }
 ```
 

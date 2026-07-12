@@ -28,5 +28,9 @@ def route_document(inspection: FileInspection) -> RouteDecision:
         return RouteDecision(parser="openpyxl", reason="Workbook structure is preserved")
     if suffix == ".csv":
         return RouteDecision(parser="pyarrow", reason="Fast deterministic CSV parsing")
+    if suffix in {".txt", ".md", ".markdown", ".html", ".htm", ".json", ".xml"}:
+        return RouteDecision(parser="structured-text", reason="Safe structured text extraction")
+    if suffix == ".pptx":
+        return RouteDecision(parser="python-pptx", reason="Presentation reading order is preserved")
 
     raise UnsupportedDocumentError(f"Unsupported document extension: {suffix or '<none>'}")

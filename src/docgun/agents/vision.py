@@ -25,9 +25,11 @@ class VisionBackend(Protocol):
 class VisionPageRecovery:
     """Render selected PDF pages and normalize a configured OCR/VLM response."""
 
-    def __init__(self, backend: VisionBackend | Callable[[Sequence[RenderedPage]], Sequence[Any]], dpi: int = 180):
+    def __init__(self, backend: VisionBackend | Callable[[Sequence[RenderedPage]], Sequence[Any]], dpi: int = 180,
+                 retry_dpi: int | None = 300):
         self.backend = backend
         self.dpi = dpi
+        self.retry_dpi = retry_dpi
 
     def recover(self, pdf_path: Path, page_numbers: list[int]) -> list[DocumentElement]:
         pages = self._render_pages(pdf_path, page_numbers)
@@ -36,8 +38,26 @@ class VisionPageRecovery:
         if len(results) != len(pages):
             raise ValueError("Vision backend returned a different number of page results")
         elements: list[DocumentElement] = []
+        missing: list[int] = []
         for page, result in zip(pages, results, strict=True):
-            elements.extend(self._normalize_page(page.page_number, result))
+            normalized = self._normalize_page(page.page_number, result)
+            elements.extend(normalized)
+            if not normalized:
+                missing.append(page.page_number)
+        if missing and self.retry_dpi and self.retry_dpi > self.dpi:
+            original_dpi = self.dpi
+            try:
+                self.dpi = self.retry_dpi
+                retry_pages = self._render_pages(pdf_path, missing)
+                retry_results = extract(retry_pages)
+                if len(retry_results) != len(retry_pages):
+                    raise ValueError("Vision backend returned a different number of retry results")
+                for page, result in zip(retry_pages, retry_results, strict=True):
+                    for element in self._normalize_page(page.page_number, result):
+                        element.metadata["vision_retry_dpi"] = self.retry_dpi
+                        elements.append(element)
+            finally:
+                self.dpi = original_dpi
         return elements
 
     def _render_pages(self, path: Path, page_numbers: list[int]) -> list[RenderedPage]:

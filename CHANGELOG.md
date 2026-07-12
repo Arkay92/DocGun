@@ -2,6 +2,21 @@
 
 All notable changes to DocGun are documented here.
 
+## [0.2.0] - 2026-07-12
+
+### Added
+
+- Batched vectorization with pluggable embedding backends and deterministic local embeddings.
+- TXT, Markdown, HTML, JSON, XML, and PPTX ingestion.
+- Column-aware reading order, inferred headings, and hierarchy propagation.
+- Bounded concurrent ingestion with discovery, deduplication, and failure isolation.
+- Vector metadata retaining document, hierarchy, and element provenance.
+
+### Improved
+
+- Vision recovery retries empty pages at higher resolution and passes recovered elements through layout inference.
+- Public API exports ingestion, batch discovery, and vectorization entry points.
+
 ## [0.1.0] - 2026-07-11
 
 ### Added
@@ -14,3 +29,4 @@ All notable changes to DocGun are documented here.
 - `docgun` command-line interface.
 
 [0.1.0]: https://github.com/Arkay92/DocGun/releases/tag/v0.1.0
+[0.2.0]: https://github.com/Arkay92/DocGun/releases/tag/v0.2.0

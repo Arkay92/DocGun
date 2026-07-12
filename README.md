@@ -181,6 +181,12 @@ for item in ingest_many(discover_files("documents"), workers=8):
 
 `vectorize_document` uses deterministic local embeddings by default. Pass a callable embedding backend for production models.
 
+The CLI accepts directories and uses concurrent workers:
+
+```bash
+docgun ./documents --workers 8 --summary
+```
+
 ---
 
 ## Architecture
